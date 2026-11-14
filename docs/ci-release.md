@@ -38,10 +38,10 @@ major scheme. Existing upstream tags are immutable and never retagged.
 
 | Runner | Target | Asset |
 |---|---|---|
-| `ubuntu-24.04` | `x86_64-unknown-linux-gnu` | `forgejo-cli-x86_64-linux.tar.gz` |
-| `ubuntu-24.04-arm` | `aarch64-unknown-linux-gnu` | `forgejo-cli-aarch64-linux.tar.gz` |
-| `windows-2022` | `x86_64-pc-windows-msvc` | `forgejo-cli-x86_64-windows.zip` |
-| `macos-14` | `aarch64-apple-darwin` | `forgejo-cli-aarch64-macos.tar.gz` |
+| `ubuntu-22.04` | `x86_64-unknown-linux-gnu` | `forgejo-cli-x86_64-linux.tar.gz` |
+| `ubuntu-22.04-arm` | `aarch64-unknown-linux-gnu` | `forgejo-cli-aarch64-linux.tar.gz` |
+| `windows-latest` | `x86_64-pc-windows-msvc` | `forgejo-cli-x86_64-windows.zip` |
+| `macos-latest` | `aarch64-apple-darwin` | `forgejo-cli-aarch64-macos.tar.gz` |
 
 Runners are GitHub-hosted images with the documented CPU architectures.
 Each build verifies `rustc -vV` host equals the matrix target and fails
