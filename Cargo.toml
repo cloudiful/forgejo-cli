@@ -26,7 +26,7 @@ path = "src/main.rs"
 
 [features]
 default = ["locale.de-DE", "locale.zh-Hans"]
-update-check = ["dep:semver"]
+update-check = []
 "locale.de-DE" = []
 "locale.fi" = []
 "locale.fr" = []
@@ -59,7 +59,7 @@ open = "5.3.2"
 rand = "0.10.0"
 regex = "1.12.2"
 reqwest = { version = "0.13", default-features = false, features = ["native-tls"] }
-semver = { version = "1.0.26", optional = true }
+semver = "1.0.26"
 serde = { version = "1.0.219", features = ["derive"] }
 serde-saphyr = "2.0.0"
 serde_json = "1.0.140"

@@ -16,7 +16,7 @@ msg-auth-login-oauth_unsupported =
     Instalasi Forgejo anda tidak mendukung perintah `login` untuk { $host_domain }
 
     Silahkan mengunjungi { $applications_url }
-    untuk membuat token dan gunakan untuk login dengan perintah `fj auth add-key`
+    untuk membuat token dan gunakan untuk login dengan perintah `fj auth add-token`
 msg-auth-login-canceled = Login dibatalkan
 msg-auth-login-browser_success = Autentikasi berhasil! Tutup tab ini dan kembali ke terminal Anda.
 msg-auth-login-browser_failure = Autentikasi gagal.

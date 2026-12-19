@@ -42,11 +42,6 @@ FORMULA_TEMPLATE = (
       url "https://github.com/cloudiful/forgejo-cli/releases/download/@tag@/forgejo-cli-x86_64-linux.tar.gz"
       sha256 "@linux_sha@"
     end
-
-    on_arm do
-      url "https://github.com/cloudiful/forgejo-cli/releases/download/@tag@/forgejo-cli-aarch64-linux.tar.gz"
-      sha256 "@arm_sha@"
-    end
   end
 
   conflicts_with "forgejo-cli", because: "both install the fj executable"
@@ -120,7 +115,6 @@ class Workspace:
             .replace("@tag@", tag if tag is not None else f"v{version}")
             .replace("@macos_sha@", digests["forgejo-cli-aarch64-macos.tar.gz"])
             .replace("@linux_sha@", digests["forgejo-cli-x86_64-linux.tar.gz"])
-            .replace("@arm_sha@", digests["forgejo-cli-aarch64-linux.tar.gz"])
         )
         self.formula_path.write_text(text, encoding="utf-8")
         return text
@@ -182,7 +176,7 @@ class UpdateHomebrewTapTest(unittest.TestCase):
         changed = [
             index for index, pair in enumerate(zip(before, after)) if pair[0] != pair[1]
         ]
-        self.assertEqual(len(changed), 7)
+        self.assertEqual(len(changed), 5)
         self.assertIn('version "0.7.0-cloudiful.2"', updated)
         self.assertNotIn("download/v0.7.0-cloudiful.1/", updated)
         for asset in FORMULA_ASSETS:
@@ -369,8 +363,8 @@ class UpdateHomebrewTapTest(unittest.TestCase):
             ),
             "old url version": (
                 lambda text: text.replace(
-                    "download/v0.7.0-cloudiful.1/forgejo-cli-aarch64-linux.tar.gz",
-                    "download/v0.7.0-cloudiful.9/forgejo-cli-aarch64-linux.tar.gz",
+                    "download/v0.7.0-cloudiful.1/forgejo-cli-x86_64-linux.tar.gz",
+                    "download/v0.7.0-cloudiful.9/forgejo-cli-x86_64-linux.tar.gz",
                 ),
                 "does not match formula version",
             ),
@@ -381,11 +375,11 @@ class UpdateHomebrewTapTest(unittest.TestCase):
                     f'    sha256 "{fake_digest("extra")}"\n'
                     '  end\n\n  conflicts_with "forgejo-cli"',
                 ),
-                "exactly 3 download url lines",
+                "exactly 2 download url lines",
             ),
             "duplicate asset": (
                 lambda text: text.replace(
-                    "download/v0.7.0-cloudiful.1/forgejo-cli-aarch64-linux.tar.gz",
+                    "download/v0.7.0-cloudiful.1/forgejo-cli-x86_64-linux.tar.gz",
                     "download/v0.7.0-cloudiful.1/forgejo-cli-aarch64-macos.tar.gz",
                 ),
                 "duplicate download asset",
@@ -396,7 +390,7 @@ class UpdateHomebrewTapTest(unittest.TestCase):
                     f'    sha256 "{fake_digest("stray")}"\n'
                     '  end\n\n  conflicts_with "forgejo-cli"',
                 ),
-                "exactly 3 sha256 lines",
+                "exactly 2 sha256 lines",
             ),
         }
 

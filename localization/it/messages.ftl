@@ -8,7 +8,7 @@ msg-auth-login-oauth_unsupported =
     La tua installazione di fj non supporta `login` per { $host_domain }
 
     Perfavore visita { $applications_url }
-    per creare un token,e usalo per accedere con `fj auth add-key`
+    per creare un token,e usalo per accedere con `fj auth add-token`
 msg-auth-login-canceled = Accesso annullato
 msg-auth-login-browser_success = Autenticato! Chiudi questa scheda e torna al tuo terminale.
 msg-auth-login-browser_failure = Autenticazione non riuscita

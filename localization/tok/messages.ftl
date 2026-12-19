@@ -3,7 +3,7 @@ msg-auth-login-oauth_unsupported =
     ilo FJ sina li ken ala kepeken nasin `login` lon ma { $host_domain }
 
     o lukin e lipu { $applications_url }
-    o pali e nimi len ilo, o pana e ona tawa mi kepeken `fj auth add-key`
+    o pali e nimi len ilo, o pana e ona tawa mi kepeken `fj auth add-token`
 msg-auth-login-canceled = sina kama ala lon sijelo
 msg-auth-login-browser_success = sina kama lon sijelo! o weka lipu ni, o tawa ilo toki sina
 msg-auth-login-browser_failure = pakala li lon la sina ken ala kama lon sijelo
@@ -248,7 +248,7 @@ msg-pr-create-agit_force_push_warning =
       o kepeken nasin `git push -o force=true`.
 msg-pr-create-agit_push_cfg_help = ni li ante e nasin ni:
 msg-pr-merge-default_message = Reviewed-on: { $pr_url }
-msg-pr-merge-success = ante wile nanpa { $number } \"{ $title }\" li kama tawa `{ $base_branch }`
+msg-pr-merge-success = ante wile nanpa { $number } "{ $title }" li kama tawa `{ $base_branch }`
 msg-pr-checkout-dirty = ante pi awen ala li lon poka la mi ken ala lukin e ante wile ni
 msg-pr-checkout-not_fork = poki { $repo } li jo ala e poki mama
 msg-pr-search-entry = ante wile "{ $title }" li nanpa { $number } li tan { $author }
@@ -336,13 +336,13 @@ msg-activity-reopened_issue = { STYLE("bold") }{ $actor }{ STYLE("reset") } li o
 msg-activity-closed_issue = { STYLE("bold") }{ $actor }{ STYLE("reset") } li pini e toki { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") }
 msg-activity-merged_pr = { STYLE("bold") }{ $actor }{ STYLE("reset") } li wan e ante wile { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") }
 msg-activity-commented_issue = { STYLE("bold") }{ $actor }{ STYLE("reset") } li toki lon toki { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") }
-msg-activity-transferred_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } li tawa e poki { STYLE("bold", "yellow") }\"{ $old_name }\"{ STYLE("reset") } tawa poki { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") }
+msg-activity-transferred_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } li tawa e poki { STYLE("bold", "yellow") }"{ $old_name }"{ STYLE("reset") } tawa poki { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") }
 msg-activity-created_pr = { STYLE("bold") }{ $actor }{ STYLE("reset") } li open e ante wile { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") }
 msg-activity-created_issue = { STYLE("bold") }{ $actor }{ STYLE("reset") } li open e toki { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") }
 msg-activity-pushed_commit = { STYLE("bold") }{ $actor }{ STYLE("reset") } li pana lon linja { STYLE("bold", "bright-cyan") }{ $branch }{ STYLE("reset") } lon poki { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
 msg-activity-watched_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } li lukin e poki { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
 msg-activity-starred_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } li pilin pona tawa poki { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
-msg-activity-renamed_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } li ante e nimi pi poki { STYLE("bold", "yellow") }\"{ $old_name }\"{ STYLE("reset") } tawa nimi { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") }
+msg-activity-renamed_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } li ante e nimi pi poki { STYLE("bold", "yellow") }"{ $old_name }"{ STYLE("reset") } tawa nimi { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") }
 msg-activity-created_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } li open e poki { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
 msg-activity-created_mirror = { STYLE("bold") }{ $actor }{ STYLE("reset") } li open e jasima { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
 msg-activity-created_fork = { STYLE("bold") }{ $actor }{ STYLE("reset") } li kipisi e poki { STYLE("bold", "yellow") }{ $parent_repo_name }{ STYLE("reset") } tawa poki { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }

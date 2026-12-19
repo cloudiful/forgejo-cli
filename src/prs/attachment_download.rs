@@ -874,14 +874,19 @@ mod tests {
             "an expired OAuth login cannot refresh in this test"
         );
         assert!(!output.exists());
-        assert!(
-            server.download_requests().is_empty(),
-            "credentials must be refreshed before any download request"
-        );
+        let requests = server.requests();
+        let paths: Vec<&str> = requests
+            .iter()
+            .map(|request| request.path.as_str())
+            .collect();
         assert_eq!(
-            server.requests().len(),
-            1,
-            "only the metadata request may happen before the refresh failure"
+            paths,
+            ["/api/v1/repos/o/r/issues/7/assets", "/api/v1/version"],
+            "only the metadata and version requests may happen before the refresh failure"
+        );
+        assert!(
+            !paths.contains(&"/attachments/one"),
+            "credentials must be refreshed before any attachment download request"
         );
     }
 

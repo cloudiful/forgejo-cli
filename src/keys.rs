@@ -181,7 +181,7 @@ impl LoginInfo {
             && time::OffsetDateTime::now_utc() >= *expires_at
         {
             let api = Forgejo::with_user_agent(Auth::None, url.clone(), crate::USER_AGENT)?;
-            let client_id = crate::auth::get_client_info_for(url)
+            let client_id = crate::auth::get_client_info_for(&api, url)
                 .await?
                 .ok_or_else(|| eyre::eyre!("Can't refresh token: no client info for {url}."))?;
             let response = api

@@ -8,7 +8,7 @@ msg-auth-login-oauth_unsupported =
     Twoja instalacja fj nie wspiera polecenia `login` dla { $host_domain }
 
     Odwiedź { $applications_url }
-    aby utworzyć token, następnie użyj go aby zalogować się za pomocą `fj auth add-key`
+    aby utworzyć token, następnie użyj go aby zalogować się za pomocą `fj auth add-token`
 msg-auth-login-canceled = Logowanie anulowane
 msg-auth-login-browser_success = Uwierzytelniono! Zamknij tę kartę i powróć do swojego terminala.
 msg-auth-login-browser_failure = Uwierzytelnienie zakończone niepowodzeniem.
@@ -74,7 +74,7 @@ msg-pr-not_found = nie znaleziono PR
 msg-pr-create-agit_success = utworzono pull request: { $title }
 msg-pr-create-success = utworzono pull request #{ $number }: { $title }
 msg-pr-review-list-none = Brak recenzji.
-msg-pr-merge-success = Scalono PR #{ $number } \"{ $title }\" do `{ $base_branch }`
+msg-pr-merge-success = Scalono PR #{ $number } "{ $title }" do `{ $base_branch }`
 msg-pr-checkout-dirty = Nie można wykonać checkoutu PR; katalog roboczy posiada niezacommitowane zmiany
 msg-pr-checkout-not_fork = nie można określić rodzica, { $repo } nie jest forkiem
 msg-repo-no_host_given = nie można odnaleźć repozytorium, nie podano hosta
@@ -117,13 +117,13 @@ msg-user-orgs-count =
     }
 msg-activity-created_mirror = { STYLE("bold") }{ $actor }{ STYLE("reset") } utworzył kopię lustrzaną { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
 msg-activity-created_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } utworzył repozytorium { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
-msg-activity-renamed_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } zmienił nazwę repozytorium z { STYLE("bold", "yellow") }\"{ $old_name }\"{ STYLE("reset") } na { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") }
+msg-activity-renamed_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } zmienił nazwę repozytorium z { STYLE("bold", "yellow") }"{ $old_name }"{ STYLE("reset") } na { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") }
 msg-activity-starred_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } dodał gwiazdkę do repozytorium { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
 msg-activity-watched_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } dodał repozytorium { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") } do obserwowanych
 msg-activity-pushed_commit = { STYLE("bold") }{ $actor }{ STYLE("reset") } wypchnął commit do { STYLE("bold", "bright-cyan") }{ $branch }{ STYLE("reset") } w { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
 msg-activity-created_issue = { STYLE("bold") }{ $actor }{ STYLE("reset") } otworzył zgłoszenie { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") }
 msg-activity-created_pr = { STYLE("bold") }{ $actor }{ STYLE("reset") } utworzył pull request { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") }
-msg-activity-transferred_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } przekazał repozytorium { STYLE("bold", "yellow") }\"{ $old_name }\"{ STYLE("reset") } do { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") }
+msg-activity-transferred_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } przekazał repozytorium { STYLE("bold", "yellow") }"{ $old_name }"{ STYLE("reset") } do { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") }
 msg-activity-pushed_tag = { STYLE("bold") }{ $actor }{ STYLE("reset") } wypchnął tag { STYLE("bold", "bright-cyan") }{ $tag_name }{ STYLE("reset") } do { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") }
 msg-activity-closed_issue = { STYLE("bold") }{ $actor }{ STYLE("reset") } zamknął zgłoszenie { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") }
 msg-activity-reopened_issue = { STYLE("bold") }{ $actor }{ STYLE("reset") } ponownie otworzył zgłoszenie { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") }
@@ -210,7 +210,7 @@ msg-issue-create-templates_required =
     { $owner }/{ $repo } wymaga użycia szablonu.
     Wybierz szablon za pomocą flagi `--template <NAME>`.
 msg-issue-view-header =
-    { STYLE("yellow") }{ $title } { STYLE("dark-grey") }#{ $number }{ STYLE("reset") }"
+    { STYLE("yellow") }{ $title } { STYLE("dark-grey") }#{ $number }{ STYLE("reset") }
     Utworzone przez { STYLE("white") }{ $author }{ STYLE("reset") } { -dash } { $state ->
         [open] { STYLE("bright-green") }Otwarte{ STYLE("reset") }
         [closed] { STYLE("bright-red") }Zamknięte{ STYLE("reset") }

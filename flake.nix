@@ -27,7 +27,10 @@
             pkg-config
             installShellFiles
           ];
-          buildInputs = with pkgs; [ openssl ];
+          buildInputs = with pkgs; [
+            openssl
+            libgit2
+          ];
 
           postInstall = ''
             export HOME=$(mktemp -d)
