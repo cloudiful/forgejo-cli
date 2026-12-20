@@ -1,5 +1,6 @@
 use clap::Subcommand;
-use eyre::Context;
+use eyre::{Context, OptionExt};
+use forgejo_api::{Auth, Forgejo};
 use sha2::Digest;
 
 use std::collections::BTreeMap;
@@ -31,9 +32,11 @@ impl AuthCommand {
             AuthCommand::Login => {
                 let repo_info = crate::repo::RepoInfo::get_current(host_name, None, None, keys)?;
                 let host_url = repo_info.host_url();
-                let client_info = get_client_info_for(host_url).await?;
+                let api =
+                    Forgejo::with_user_agent(Auth::None, host_url.clone(), crate::USER_AGENT)?;
+                let client_info = get_client_info_for(&api, host_url).await?;
                 if let Some(client_id) = &client_info {
-                    oauth_login(keys, host_url, client_id).await?;
+                    oauth_login(&api, keys, host_url, client_id).await?;
                     keys.save().await?;
                 } else {
                     let host_domain = crate::host_name(host_url);
@@ -112,7 +115,7 @@ impl AuthCommand {
     }
 }
 
-pub async fn get_client_info_for(url: &url::Url) -> eyre::Result<Option<String>> {
+pub async fn get_client_info_for(api: &Forgejo, url: &url::Url) -> eyre::Result<Option<String>> {
     let host = crate::host_name(url);
     let host = host.strip_suffix("/").unwrap_or(host);
     let mut possible_paths = Vec::with_capacity(3);
@@ -140,6 +143,10 @@ pub async fn get_client_info_for(url: &url::Url) -> eyre::Result<Option<String>>
         }
     }
 
+    // TODO: Remove the IDs for specific instances as they update to Forgejo 18 or later.
+    //
+    // Once they're all updated (or shut down), replace this match with simply returning
+    // the built-in ID.
     let builtin = match host {
         "codeberg.org" => "19ac3dd0-e101-445d-aa60-d8ea3876bc5d",
         "code.forgejo.org" => "ab67d8a2-72bd-42e8-ae05-937eaba31e24",
@@ -159,7 +166,26 @@ pub async fn get_client_info_for(url: &url::Url) -> eyre::Result<Option<String>>
         "forge.fedoraproject.org" => "b15a2f44-75b0-4d2f-a740-50e45cc161a3",
         "codefloe.com" => "d8f0480c-cc0a-4cfc-8a16-4b88230d61d4",
         "openlat.dev" => "4a69c5bc-64a0-482d-bd2f-7c1b1b3e0b6e",
-        _ => return Ok(None),
+
+        _ => {
+            // This version check should stay until Forgejo 15 is no longer supported (on July 15th, 2027)
+            // After that, every supported Forgejo version will include the built-in ID,
+            // and this check can be removed.
+            //
+            // When that happens, make sure to change `semver` back to being an optional dependency,
+            // and make this function return `Result<String>` instead of `Result<Option<String>>`.
+            let version = api
+                .get_version()
+                .await?
+                .version
+                .ok_or_eyre("version field not present")?
+                .parse::<semver::Version>()?;
+            if version.major < 18 {
+                return Ok(None);
+            }
+            // The built-in ID for fj. Supported by every instance starting at Forgejo 18.
+            "9c072a20-61c7-4c4e-b245-4551afd67696"
+        }
     };
 
     Ok(Some(builtin.to_string()))
@@ -188,6 +214,7 @@ fn parse_client_info_file(file: &str) -> eyre::Result<BTreeMap<&str, &str>> {
 //}
 
 async fn oauth_login(
+    api: &Forgejo,
     keys: &mut crate::KeyInfo,
     host: &url::Url,
     client_id: &str,
@@ -242,11 +269,6 @@ async fn oauth_login(
         }
     };
 
-    let api = forgejo_api::Forgejo::with_user_agent(
-        forgejo_api::Auth::None,
-        host.clone(),
-        crate::USER_AGENT,
-    )?;
     let request = forgejo_api::structs::OAuthTokenRequest::Public {
         client_id,
         code_verifier: &code_verifier,
@@ -353,7 +375,7 @@ async fn add_ssh_alias(
     }
 }
 
-async fn get_instance_ssh_url(api: forgejo_api::Forgejo) -> Option<url::Url> {
+async fn get_instance_ssh_url(api: Forgejo) -> Option<url::Url> {
     let query = forgejo_api::structs::RepoSearchQuery::default();
     let results = api.repo_search(query).page_size(1).await.ok()?;
     let ssh_url = results.data?.pop()?.ssh_url?;

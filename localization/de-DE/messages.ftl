@@ -8,7 +8,7 @@ msg-auth-login-oauth_unsupported =
     Diese Installation von fj unterstützt `login` für { $host_domain } nicht.
 
     Bitte besuchen Sie { $applications_url },
-    um einen Token zu erstellen, und verwenden Sie diesen mit `fj auth add-key`, um sich anzumelden.
+    um einen Token zu erstellen, und verwenden Sie diesen mit `fj auth add-token`, um sich anzumelden.
 msg-auth-login-canceled = Anmeldung abgebrochen
 msg-auth-login-browser_success = Authentifiziert! Schließen Sie diesen Tab und gehen sie zurück zu Ihrem Terminal.
 msg-auth-login-browser_failure = Authentifikation fehlgeschlagen.
@@ -142,7 +142,7 @@ msg-issue-create-templates_enabled =
     oder verwenden Sie `--no-template`, um von Grund auf eine Issue zu schreiben.
 msg-issue-create-success = Issue #{ $number } erstellt: { $title }
 msg-issue-view-header =
-    { STYLE("yellow") }{ $title } { STYLE("dark-grey") }#{ $number }{ STYLE("reset") }"
+    { STYLE("yellow") }{ $title } { STYLE("dark-grey") }#{ $number }{ STYLE("reset") }
     Von { STYLE("white") }{ $author }{ STYLE("reset") } { -dash } { $state ->
         [open] { STYLE("bright-green") }Offen{ STYLE("reset") }
         [closed] { STYLE("bright-red") }Geschlossen{ STYLE("reset") }
@@ -301,7 +301,7 @@ msg-pr-merge-commit_title_unsupported-rebase = Rebase unterstützt keinen Commit
 msg-pr-merge-commit_title_unsupported-ff = ff-only unterstützt keinen Committitel
 msg-pr-merge-commit_title_unsupported-manual = Manuelles Zusammenführen unterstützt keinen Committitel
 msg-pr-merge-default_message = Reviewed-on: { $pr_url }
-msg-pr-merge-success = PR #{ $number } \"{ $title }\" wurde mit `{ $base_branch }` zusammengeführt
+msg-pr-merge-success = PR #{ $number } "{ $title }" wurde mit `{ $base_branch }` zusammengeführt
 msg-pr-checkout-dirty = Kann PR nicht auschecken; Arbeitsordner hat nicht-commitete Änderungen
 msg-pr-checkout-not_fork = Kann Vaterrepo nicht finden, { $repo } ist keine Fork
 msg-pr-checkout-success =
@@ -323,7 +323,7 @@ msg-repo-no_info_given =
 msg-repo-fallback_host-invalid_url = Warnung: `FJ_FALLBACK_HOST` ist keine gültige URL!
 msg-repo-arg_no_owner = Reponame sollte im Format [HOST/]OWNER/NAME sein.
 msg-repo-name_needed = Reponame konnte nicht gefunden werden, bitte angeben.
-msg-repo-create-remote_exists = Ein Remote namens \"{ $remote_name }\" existiert bereits.
+msg-repo-create-remote_exists = Ein Remote namens "{ $remote_name }" existiert bereits.
 msg-repo-create-success = Neues Repo bei { $url } erstellt.
 msg-repo-create-detached_head = HEAD ist auf keinem Branch; kann nicht auf ein Remote schieben.
 msg-repo-create-branch_invalid_utf8 = Der Branchname ist kein gültiges UTF-8.
@@ -463,13 +463,13 @@ msg-user-orgs-count =
 msg-activity-created_fork = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Fork { STYLE("bold", "yellow") }{ $parent_repo_name }{ STYLE("reset") } nach { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") } erstellt
 msg-activity-created_mirror = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Spiegel { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") } erstellt
 msg-activity-created_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Repo { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") } erstellt
-msg-activity-renamed_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Repo von { STYLE("bold", "yellow") }\"{ $old_name }\"{ STYLE("reset") } zu { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") } umbenannt
+msg-activity-renamed_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Repo von { STYLE("bold", "yellow") }"{ $old_name }"{ STYLE("reset") } zu { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") } umbenannt
 msg-activity-starred_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Repo { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") } favorisiert
 msg-activity-watched_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat angefangen, Repo { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") } zu beobachten
 msg-activity-pushed_commit = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat nach { STYLE("bold", "bright-cyan") }{ $branch }{ STYLE("reset") } auf { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") } geschoben
 msg-activity-created_issue = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Issue { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") } erstellt
 msg-activity-created_pr = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Pull-Request { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") } erstellt
-msg-activity-transferred_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Repo { STYLE("bold", "yellow") }\"{ $old_name }\"{ STYLE("reset") } nach { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") } transferriert
+msg-activity-transferred_repo = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Repo { STYLE("bold", "yellow") }"{ $old_name }"{ STYLE("reset") } nach { STYLE("bold", "yellow") }{ $new_name }{ STYLE("reset") } transferriert
 msg-activity-pushed_tag = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Tag { STYLE("bold", "bright-cyan") }{ $tag_name }{ STYLE("reset") } nach { STYLE("bold", "yellow") }{ $repo_name }{ STYLE("reset") } geschoben
 msg-activity-commented_issue = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat zu Issue { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") } kommentiert
 msg-activity-merged_pr = { STYLE("bold") }{ $actor }{ STYLE("reset") } hat Pull-Request { STYLE("bold", "yellow") }{ $repo_name }#{ $number }{ STYLE("reset") } zusammengeführt

@@ -39,7 +39,6 @@ DOWNLOAD_URL_RE = re.compile(rf"^{re.escape(DOWNLOAD_URL_PREFIX)}(v[^/\s]+)/([^/
 MANIFEST_LINE_RE = re.compile(r"^([0-9a-f]{64}) [ *](\S+)$")
 
 FORMULA_ASSETS = (
-    "forgejo-cli-aarch64-linux.tar.gz",
     "forgejo-cli-aarch64-macos.tar.gz",
     "forgejo-cli-x86_64-linux.tar.gz",
 )
@@ -119,13 +118,18 @@ def validate_formula(text: str) -> FormulaState:
     parse_version(version)
 
     url_lines = [(index, line) for index, line in enumerate(lines) if URL_RE.match(line)]
-    if len(url_lines) != 3:
-        raise UpdateError(f"expected exactly 3 download url lines, found {len(url_lines)}")
+    if len(url_lines) != len(FORMULA_ASSETS):
+        raise UpdateError(
+            f"expected exactly {len(FORMULA_ASSETS)} download url lines, "
+            f"found {len(url_lines)}"
+        )
     sha_lines = [
         (index, line) for index, line in enumerate(lines) if SHA256_RE_LINE.match(line)
     ]
-    if len(sha_lines) != 3:
-        raise UpdateError(f"expected exactly 3 sha256 lines, found {len(sha_lines)}")
+    if len(sha_lines) != len(FORMULA_ASSETS):
+        raise UpdateError(
+            f"expected exactly {len(FORMULA_ASSETS)} sha256 lines, found {len(sha_lines)}"
+        )
 
     bindings: list[AssetBinding] = []
     assets: set[str] = set()

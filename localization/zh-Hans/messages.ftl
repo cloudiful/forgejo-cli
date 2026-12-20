@@ -8,7 +8,7 @@ msg-auth-login-oauth_unsupported =
     您安装的 fj 不支持对 { $host_domain } 使用 `login`
 
     请访问 { $applications_url }
-    创建令牌，并使用 `fj auth add-key` 登录
+    创建令牌，并使用 `fj auth add-token` 登录
 msg-auth-login-canceled = 登录已取消
 msg-auth-login-browser_success = 已认证！请关闭此标签页并返回终端。
 msg-auth-login-browser_failure = 认证失败。

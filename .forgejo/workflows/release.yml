@@ -5,18 +5,24 @@ on:
     tags:
       - "v*"
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
   validate:
     name: validate tag and versions
-    runs-on: ubuntu-22.04
+    runs-on: aio
     permissions:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Validate strict fork tag and version parity
         shell: bash
@@ -30,7 +36,7 @@ jobs:
           fi
           VERSION="${TAG#v}"
           echo "version=${VERSION}"
-          CARGO_VERSION="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "forgejo-cli") | .version')"
+          CARGO_VERSION="$(awk -F'"' '/^\[package\]/{in_package=1; next} /^\[/{in_package=0} in_package && /^version = /{print $2; exit}' Cargo.toml)"
           echo "cargo=${CARGO_VERSION}"
           if [[ "${VERSION}" != "${CARGO_VERSION}" ]]; then
             echo "error: tag version '${VERSION}' != Cargo.toml '${CARGO_VERSION}'" >&2
@@ -46,7 +52,7 @@ jobs:
 
   checks:
     name: checks
-    uses: ./.github/workflows/ci.yml
+    uses: ./.forgejo/workflows/ci.yml
     permissions:
       contents: read
 
@@ -59,34 +65,27 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - runner: ubuntu-22.04
+          - runner: aio
             target: x86_64-unknown-linux-gnu
             asset: forgejo-cli-x86_64-linux.tar.gz
-          - runner: ubuntu-22.04-arm
-            target: aarch64-unknown-linux-gnu
-            asset: forgejo-cli-aarch64-linux.tar.gz
-          - runner: windows-latest
+          - runner: windows-amd64
             target: x86_64-pc-windows-msvc
             asset: forgejo-cli-x86_64-windows.zip
-          - runner: macos-latest
+          - runner: macos-arm64
             target: aarch64-apple-darwin
             asset: forgejo-cli-aarch64-macos.tar.gz
     runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@v1
+        uses: actions/checkout@v7
         with:
-          toolchain: stable
+          persist-credentials: false
 
-      - name: Rust cache
-        uses: Swatinem/rust-cache@v2
-        with:
-          key: ${{ matrix.target }}
+      - name: Ensure Rust target
+        run: rustup target add ${{ matrix.target }}
 
       - name: Verify native host triple
+        if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
@@ -97,8 +96,19 @@ jobs:
             exit 1
           fi
 
+      - name: Verify native host triple (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $hostTriple = (rustc -vV | Select-String '^host: (.+)$').Matches[0].Groups[1].Value
+          Write-Output "host=$hostTriple target=${{ matrix.target }}"
+          if ($hostTriple -ne '${{ matrix.target }}') {
+            Write-Error "error: runner host '$hostTriple' != matrix target '${{ matrix.target }}'; refusing cross-compile"
+            exit 1
+          }
+
       - name: Build release (no update-check)
-        shell: bash
         run: cargo build --locked --release --target ${{ matrix.target }}
 
       - name: Package tar.gz (unix)
@@ -120,78 +130,38 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           [System.IO.Compression.ZipFile]::OpenRead((Join-Path $PWD "${{ matrix.asset }}")).Entries.FullName
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload native artifact
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
         with:
-          name: ${{ matrix.asset }}
+          overwrite: true
+          name: native-${{ github.run_id }}-${{ matrix.target }}
           path: ${{ matrix.asset }}
           if-no-files-found: error
+          retention-days: 7
 
-  collect:
-    name: collect and checksum
+  release:
+    name: release
     needs: [build]
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: read
-    steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          pattern: forgejo-cli-*
-          path: dist
-          merge-multiple: true
+    uses: actions/workflows/.forgejo/workflows/packaged-release.yml@main
+    with:
+      release_manifest: &release_manifest '{"artifacts":[{"key":"x86_64-unknown-linux-gnu","name":"forgejo-cli-x86_64-linux.tar.gz"},{"key":"x86_64-pc-windows-msvc","name":"forgejo-cli-x86_64-windows.zip"},{"key":"aarch64-apple-darwin","name":"forgejo-cli-aarch64-macos.tar.gz"}],"sources":[],"releaseNotes":false}'
+      binary: fj
+      github_repository: cloudiful/forgejo-cli
+      publish: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    secrets:
+      GH_RELEASE_APP_ID: ${{ secrets.GH_RELEASE_APP_ID }}
+      GH_RELEASE_PRIVATE_KEY: ${{ secrets.GH_RELEASE_PRIVATE_KEY }}
 
-      - name: Verify exact assets and generate SHA256SUMS
-        shell: bash
-        run: |
-          set -euo pipefail
-          ls -1 dist
-          expected="forgejo-cli-x86_64-linux.tar.gz forgejo-cli-aarch64-linux.tar.gz forgejo-cli-x86_64-windows.zip forgejo-cli-aarch64-macos.tar.gz"
-          for f in $expected; do
-            if [[ ! -f "dist/$f" ]]; then
-              echo "error: missing expected asset dist/$f" >&2
-              exit 1
-            fi
-          done
-          count="$(ls -1 dist | wc -l | tr -d ' ')"
-          if [[ "$count" != "4" ]]; then
-            echo "error: expected 4 assets in dist, found $count" >&2
-            ls -1 dist >&2
-            exit 1
-          fi
-          (cd dist && sha256sum forgejo-cli-x86_64-linux.tar.gz forgejo-cli-aarch64-linux.tar.gz forgejo-cli-x86_64-windows.zip forgejo-cli-aarch64-macos.tar.gz > SHA256SUMS)
-          cat dist/SHA256SUMS
-          (cd dist && sha256sum -c SHA256SUMS)
-
-      - name: Upload release assets
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-assets
-          path: dist/*
-          if-no-files-found: error
-
-  publish:
-    name: publish release
-    needs: [validate, checks, build, collect]
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write
-    steps:
-      - name: Download release assets
-        uses: actions/download-artifact@v4
-        with:
-          name: release-assets
-          path: release-dist
-
-      - name: Publish GitHub release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ github.ref_name }}
-          files: release-dist/*
-          fail_on_unmatched_files: true
-          draft: false
-          prerelease: false
-          make_latest: true
-          generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  homebrew:
+    name: homebrew
+    needs: [release]
+    uses: actions/workflows/.forgejo/workflows/homebrew.yml@main
+    with:
+      release_manifest: *release_manifest
+      binary: fj
+      github_repository: cloudiful/forgejo-cli
+      homebrew_formula: fj
+      publish: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    secrets:
+      GH_RELEASE_APP_ID: ${{ secrets.GH_RELEASE_APP_ID }}
+      GH_RELEASE_PRIVATE_KEY: ${{ secrets.GH_RELEASE_PRIVATE_KEY }}

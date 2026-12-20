@@ -76,7 +76,7 @@ msg-auth-login-oauth_unsupported =
     Ваша версия fj не поддерживает `login` для { $host_domain }
 
     Создайте токен по ссылке { $applications_url }
-    и используйте его, чтобы войти с `fj auth add-key`
+    и используйте его, чтобы войти с `fj auth add-token`
 msg-auth_logout-success = выполнен выход из { $host }
 msg-auth_logout-already_signed_out = вход не выполнен в { $host }
 msg-whoami = выполнен вход в { $name }@{ $host }

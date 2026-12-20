@@ -12,21 +12,17 @@ permissions:
 jobs:
   checks:
     name: checks
-    runs-on: ubuntu-22.04
+    if: >-
+      ${{ github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: aio
     permissions:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install stable Rust with rustfmt and clippy
-        uses: dtolnay/rust-toolchain@v1
+        uses: actions/checkout@v7
         with:
-          toolchain: stable
-          components: rustfmt, clippy
-
-      - name: Rust cache
-        uses: Swatinem/rust-cache@v2
+          persist-credentials: false
 
       - name: cargo check
         run: cargo check --locked
@@ -47,4 +43,4 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -v
 
       - name: typos
-        uses: crate-ci/typos@v1
+        run: mise exec cargo:typos-cli@1.51.1 -- typos

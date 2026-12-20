@@ -834,7 +834,12 @@ pub fn print_activity(activity: &forgejo_api::structs::Activity) -> eyre::Result
         ActivityOpType::PublishRelease => {
             let repo_name = get_repo_name(repo?)?;
             let release_name = content?;
-            ftl_println!("msg-activity-deleted_tag", actor, release_name, repo_name);
+            ftl_println!(
+                "msg-activity-created_release",
+                actor,
+                release_name,
+                repo_name
+            );
         }
         ActivityOpType::PullReviewDismissed => {}
         ActivityOpType::PullRequestReadyForReview => {}
@@ -1175,7 +1180,7 @@ async fn upload_key(
     let trimmed = content.trim();
     ftl_ensure!(
         force || (trimmed.starts_with("ssh-") && !trimmed.contains('\n')),
-        "msg-user-key-upload-invalid_key",
+        "msg-user-key-add-invalid_key",
         path = file.to_string_lossy(),
     );
 

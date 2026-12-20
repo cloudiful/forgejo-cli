@@ -25,7 +25,7 @@ msg-auth-login-oauth_unsupported =
   Your installation of fj doesn't support `login` for {$host_domain}
 
   Please visit {$applications_url}
-  to create a token, and use it to log in with `fj auth add-key`
+  to create a token, and use it to log in with `fj auth add-token`
 msg-auth-login-canceled = Login canceled
 msg-auth-login-browser_success = Authenticated! Close this tab and head back to your terminal.
 msg-auth-login-browser_failure = Failed to authenticate.
@@ -438,7 +438,7 @@ help-cmd-issue-view = View an issue's info
 help-arg-issue-view-issue = The issue to view
 help-cmd-issue-view-body = View an issue's title and body. The default
 msg-issue-view-header =
-    {STYLE("yellow")}{$title} {STYLE("dark-grey")}#{$number}{STYLE("reset")}"
+    {STYLE("yellow")}{$title} {STYLE("dark-grey")}#{$number}{STYLE("reset")}
     By {STYLE("white")}{$author}{STYLE("reset")} {-dash} {$state ->
         [open] {STYLE("bright-green")}Open{STYLE("reset")}
         [closed] {STYLE("bright-red")}Closed{STYLE("reset")}
@@ -830,7 +830,7 @@ msg-pr-merge-commit_title_unsupported-rebase = rebase does not support commit ti
 msg-pr-merge-commit_title_unsupported-ff = ff-only does not support commit title
 msg-pr-merge-commit_title_unsupported-manual = manually merged does not support commit title
 msg-pr-merge-default_message = Reviewed-on: {$pr_url}
-msg-pr-merge-success = Merged PR #{$number} \"{$title}\" into `{$base_branch}`
+msg-pr-merge-success = Merged PR #{$number} "{$title}" into `{$base_branch}`
 
 help-cmd-pr-checkout = Checkout a pull request in a new branch
 help-arg-pr-checkout-pr = The pull request to check out
@@ -922,6 +922,12 @@ help-arg-pr-close-with_msg-long =
 help-cmd-pr-browse = Open a pull request in your browser
 help-arg-pr-browse-id = The pull request to open in your browser
 
+help-cmd-pr-set-wip = Mark the pull request as work-in-progress
+help-cmd-pr-unset-wip = Mark the pull request as not work-in-progress
+help-arg-pr-set-wip-id = The pull request to set the work-in-progress status of
+msg-pr-wip-already_wip = PR is already marked as work in progress
+msg-pr-wip-already_not_wip = PR is already not marked as work in progress
+
 help-cmd-pr-search = Search a repository's pull requests
 help-arg-pr-search-state = Filter PRs by state. Default: open
 help-arg-pr-search-repo = The repo to search in
@@ -963,7 +969,7 @@ help-arg-repo-create-push-long =
     Implies `--remote=origin` (setting remote manually overrides this)
 help-arg-repo-create-ssh = Use SSH for the new remote instead of HTTP(S)
 help-arg-repo-create-format = Specify the repository's object format. Default: sha1
-msg-repo-create-remote_exists = A remote named \"{$remote_name}\" already exists
+msg-repo-create-remote_exists = A remote named "{$remote_name}" already exists
 msg-repo-create-success = created new repo at {$url}
 msg-repo-create-detached_head = HEAD is not on a branch; cannot push to remote
 msg-repo-create-branch_invalid_utf8 = branch name invalid utf-8
@@ -1045,6 +1051,7 @@ msg-repo-clone-downloading = {" "}Downloading... {NUMBER($percent, maximumFracti
 msg-repo-clone-resolving = {"   "}Resolving... {NUMBER($percent, maximumFractionDigits: 2)}%
 msg-repo-clone-finishing_up = Finishing up...
 msg-repo-clone-success = Cloned {$repo} into {$path}
+msg-repo-clone-fail = Failed to clone {$url} into {$path}
 
 help-cmd-repo-star = Add a star to a repo
 msg-repo-star-success = Starred {$owner}/{$repo}!
@@ -1299,13 +1306,13 @@ help-arg-user-activity-user-long =
 msg-activity-created_fork = {STYLE("bold")}{$actor}{STYLE("reset")} forked repository {STYLE("bold", "yellow")}{$parent_repo_name}{STYLE("reset")} to {STYLE("bold", "yellow")}{$repo_name}{STYLE("reset")}
 msg-activity-created_mirror = {STYLE("bold")}{$actor}{STYLE("reset")} created mirror {STYLE("bold", "yellow")}{$repo_name}{STYLE("reset")}
 msg-activity-created_repo = {STYLE("bold")}{$actor}{STYLE("reset")} created repository {STYLE("bold", "yellow")}{$repo_name}{STYLE("reset")}
-msg-activity-renamed_repo = {STYLE("bold")}{$actor}{STYLE("reset")} renamed repository from {STYLE("bold", "yellow")}\"{$old_name}\"{STYLE("reset")} to {STYLE("bold", "yellow")}{$new_name}{STYLE("reset")}
+msg-activity-renamed_repo = {STYLE("bold")}{$actor}{STYLE("reset")} renamed repository from {STYLE("bold", "yellow")}"{$old_name}"{STYLE("reset")} to {STYLE("bold", "yellow")}{$new_name}{STYLE("reset")}
 msg-activity-starred_repo = {STYLE("bold")}{$actor}{STYLE("reset")} starred repository {STYLE("bold", "yellow")}{$repo_name}{STYLE("reset")}
 msg-activity-watched_repo = {STYLE("bold")}{$actor}{STYLE("reset")} watched repository {STYLE("bold", "yellow")}{$repo_name}{STYLE("reset")}
 msg-activity-pushed_commit = {STYLE("bold")}{$actor}{STYLE("reset")} pushed to {STYLE("bold", "bright-cyan")}{$branch}{STYLE("reset")} on {STYLE("bold", "yellow")}{$repo_name}{STYLE("reset")}
 msg-activity-created_issue = {STYLE("bold")}{$actor}{STYLE("reset")} opened issue {STYLE("bold", "yellow")}{$repo_name}#{$number}{STYLE("reset")}
 msg-activity-created_pr = {STYLE("bold")}{$actor}{STYLE("reset")} created pull request {STYLE("bold", "yellow")}{$repo_name}#{$number}{STYLE("reset")}
-msg-activity-transferred_repo = {STYLE("bold")}{$actor}{STYLE("reset")} transferred repository {STYLE("bold", "yellow")}\"{$old_name}\"{STYLE("reset")} to {STYLE("bold", "yellow")}{$new_name}{STYLE("reset")}
+msg-activity-transferred_repo = {STYLE("bold")}{$actor}{STYLE("reset")} transferred repository {STYLE("bold", "yellow")}"{$old_name}"{STYLE("reset")} to {STYLE("bold", "yellow")}{$new_name}{STYLE("reset")}
 msg-activity-pushed_tag = {STYLE("bold")}{$actor}{STYLE("reset")} pushed tag {STYLE("bold", "bright-cyan")}{$tag_name}{STYLE("reset")} to {STYLE("bold", "yellow")}{$repo_name}{STYLE("reset")}
 msg-activity-commented_issue = {STYLE("bold")}{$actor}{STYLE("reset")} commented on issue {STYLE("bold", "yellow")}{$repo_name}#{$number}{STYLE("reset")}
 msg-activity-merged_pr = {STYLE("bold")}{$actor}{STYLE("reset")} merged pull request {STYLE("bold", "yellow")}{$repo_name}#{$number}{STYLE("reset")}
