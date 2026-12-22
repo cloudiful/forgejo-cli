@@ -9,15 +9,10 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-permissions:
-  contents: read
-
 jobs:
   validate:
     name: validate tag and versions
     runs-on: aio
-    permissions:
-      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -53,14 +48,10 @@ jobs:
   checks:
     name: checks
     uses: ./.forgejo/workflows/ci.yml
-    permissions:
-      contents: read
 
   build:
     name: build (${{ matrix.target }})
     needs: [validate, checks]
-    permissions:
-      contents: read
     strategy:
       fail-fast: true
       matrix:

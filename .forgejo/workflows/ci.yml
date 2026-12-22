@@ -6,9 +6,6 @@ on:
   pull_request:
   workflow_call:
 
-permissions:
-  contents: read
-
 jobs:
   checks:
     name: checks
@@ -16,8 +13,6 @@ jobs:
       ${{ github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: aio
-    permissions:
-      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v7
