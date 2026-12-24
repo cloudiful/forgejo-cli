@@ -122,7 +122,7 @@ jobs:
           [System.IO.Compression.ZipFile]::OpenRead((Join-Path $PWD "${{ matrix.asset }}")).Entries.FullName
 
       - name: Upload native artifact
-        uses: https://code.forgejo.org/forgejo/upload-artifact@v5
+        uses: https://forgejo-code.cloud1ful.com/forgejo/upload-artifact@v5
         with:
           overwrite: true
           name: native-${{ github.run_id }}-${{ matrix.target }}
