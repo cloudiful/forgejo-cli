@@ -20,30 +20,10 @@ jobs:
           persist-credentials: false
 
       - name: Validate strict fork tag and version parity
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="${GITHUB_REF_NAME}"
-          echo "tag=${TAG}"
-          if ! [[ "${TAG}" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-cloudiful\.([1-9][0-9]*)$ ]]; then
-            echo "error: tag '${TAG}' is not strict vX.Y.Z-cloudiful.N (non-leading-zero X.Y.Z, positive N starting at 1)" >&2
-            exit 1
-          fi
-          VERSION="${TAG#v}"
-          echo "version=${VERSION}"
-          CARGO_VERSION="$(awk -F'"' '/^\[package\]/{in_package=1; next} /^\[/{in_package=0} in_package && /^version = /{print $2; exit}' Cargo.toml)"
-          echo "cargo=${CARGO_VERSION}"
-          if [[ "${VERSION}" != "${CARGO_VERSION}" ]]; then
-            echo "error: tag version '${VERSION}' != Cargo.toml '${CARGO_VERSION}'" >&2
-            exit 1
-          fi
-          FLAKE_VERSION="$(grep -E 'version = "' flake.nix | head -n 1 | sed -E 's/.*version = "([^"]+)".*/\1/')"
-          echo "flake=${FLAKE_VERSION}"
-          if [[ "${VERSION}" != "${FLAKE_VERSION}" ]]; then
-            echo "error: tag version '${VERSION}' != flake.nix '${FLAKE_VERSION}'" >&2
-            exit 1
-          fi
-          echo "version parity ok: ${VERSION}"
+        uses: https://forgejo.cloud1ful.com/actions/workflows/actions/release-preflight@main
+        with:
+          manifests: Cargo.toml flake.nix
+          tag_suffix: cloudiful
 
   checks:
     name: checks
@@ -72,32 +52,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Ensure Rust target
-        run: rustup target add ${{ matrix.target }}
-
       - name: Verify native host triple
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          set -euo pipefail
-          HOST="$(rustc -vV | sed -n 's/^host: //p')"
-          echo "host=${HOST} target=${{ matrix.target }}"
-          if [[ "${HOST}" != "${{ matrix.target }}" ]]; then
-            echo "error: runner host '${HOST}' != matrix target '${{ matrix.target }}'; refusing cross-compile" >&2
-            exit 1
-          fi
-
-      - name: Verify native host triple (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $hostTriple = (rustc -vV | Select-String '^host: (.+)$').Matches[0].Groups[1].Value
-          Write-Output "host=$hostTriple target=${{ matrix.target }}"
-          if ($hostTriple -ne '${{ matrix.target }}') {
-            Write-Error "error: runner host '$hostTriple' != matrix target '${{ matrix.target }}'; refusing cross-compile"
-            exit 1
-          }
+        uses: https://forgejo.cloud1ful.com/actions/workflows/actions/release-preflight@main
+        with:
+          tag_suffix: cloudiful
+          target: ${{ matrix.target }}
 
       - name: Build release (no update-check)
         run: cargo build --locked --release --target ${{ matrix.target }}
@@ -122,13 +81,10 @@ jobs:
           [System.IO.Compression.ZipFile]::OpenRead((Join-Path $PWD "${{ matrix.asset }}")).Entries.FullName
 
       - name: Upload native artifact
-        uses: https://forgejo-code.cloud1ful.com/forgejo/upload-artifact@v5
+        uses: https://forgejo.cloud1ful.com/actions/workflows/actions/upload-artifact@main
         with:
-          overwrite: true
           name: native-${{ github.run_id }}-${{ matrix.target }}
           path: ${{ matrix.asset }}
-          if-no-files-found: error
-          retention-days: 7
 
   release:
     name: release
