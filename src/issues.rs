@@ -590,6 +590,10 @@ async fn create_issue(
                     owner = repo.owner(),
                     repo = repo.name(),
                 );
+                let milestone = match milestone {
+                    Some(m) => Some(milestones::get_milestone_id(repo, api, m).await?),
+                    None => None,
+                };
                 let body = match body {
                     Some(body) => body,
                     None => {
@@ -607,7 +611,7 @@ async fn create_issue(
                     closed: None,
                     due_date: None,
                     labels: None,
-                    milestone: None,
+                    milestone,
                     r#ref: None,
                 }
             };
