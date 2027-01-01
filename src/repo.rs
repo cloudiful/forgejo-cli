@@ -409,7 +409,7 @@ pub enum RepoCommand {
         repo: String,
 
         #[clap(help = h!("arg-repo-migrate-repo"))]
-        #[clap(id = "[OWNER]/NAME")]
+        #[clap(value_name = "[OWNER]/NAME")]
         name: String,
 
         #[clap(help = h!("arg-repo-migrate-mirror"))]
